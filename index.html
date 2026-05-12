@@ -1,0 +1,78 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Vibe AI Chat Project</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <style>
+        ::-webkit-scrollbar { width: 6px; }
+        ::-webkit-scrollbar-thumb { background: #4f46e5; border-radius: 10px; }
+    </style>
+</head>
+<body class="bg-[#0f172a] h-screen flex flex-col font-sans text-slate-200">
+    <div class="max-w-3xl mx-auto w-full flex flex-col h-full p-4 md:p-6">
+        
+        <div class="flex items-center justify-between mb-6 bg-[#1e293b] p-4 rounded-2xl border border-slate-700 shadow-2xl">
+            <div class="flex items-center gap-3">
+                <div class="w-10 h-10 bg-indigo-600 rounded-full flex items-center justify-center text-xl">🤖</div>
+                <div>
+                    <h1 class="font-bold text-lg leading-none">Vibe AI Chat</h1>
+                    <span class="text-xs text-green-400 flex items-center gap-1">● Online</span>
+                </div>
+            </div>
+            <div class="flex flex-col items-end">
+                <span class="text-[10px] uppercase text-slate-500 mb-1">Твое Имя</span>
+                <input id="username" class="bg-[#0f172a] border border-slate-700 rounded-lg px-2 py-1 text-sm outline-none focus:border-indigo-500 transition" value="Gamer22">
+            </div>
+        </div>
+
+        <div id="chat" class="flex-1 overflow-y-auto mb-4 space-y-4 pr-2">
+            </div>
+
+        <div class="bg-[#1e293b] p-2 rounded-2xl border border-slate-700 shadow-2xl flex gap-2">
+            <input id="msg" onkeypress="if(event.key==='Enter') send()" class="flex-1 bg-transparent p-3 outline-none text-slate-100 placeholder:text-slate-500" placeholder="Напиши что-нибудь боту...">
+            <button onclick="send()" class="bg-indigo-600 hover:bg-indigo-500 px-6 py-3 rounded-xl font-bold transition-all active:scale-95">
+                Отправить
+            </button>
+        </div>
+    </div>
+
+    <script>
+        async function send() {
+            const input = document.getElementById('msg');
+            const user = document.getElementById('username');
+            if(!input.value.trim()) return;
+
+            const text = input.value;
+            input.value = '';
+
+            await fetch('/send', {
+                method: 'POST',
+                headers: {'Content-Type': 'application/json'},
+                body: JSON.stringify({ sender: user.value || 'Аноним', content: text })
+            });
+            load();
+        }
+
+        async function load() {
+            const res = await fetch('/messages');
+            const data = await res.json();
+            const chat = document.getElementById('chat');
+            
+            chat.innerHTML = data.map(m => `
+                <div class="flex flex-col ${m.sender === 'Vibe AI Bot' ? 'items-start' : 'items-end'} animate-fade-in">
+                    <div class="max-w-[85%] px-4 py-3 rounded-2xl shadow-sm ${m.sender === 'Vibe AI Bot' ? 'bg-[#334155] border border-slate-600 rounded-tl-none' : 'bg-indigo-600 text-white rounded-tr-none'}">
+                        <div class="text-[10px] font-black uppercase tracking-widest opacity-50 mb-1">${m.sender}</div>
+                        <div class="text-sm md:text-base leading-relaxed">${m.content}</div>
+                    </div>
+                </div>
+            `).join('');
+            chat.scrollTop = chat.scrollHeight;
+        }
+
+        setInterval(load, 2000);
+        load();
+    </script>
+</body>
+</html>
